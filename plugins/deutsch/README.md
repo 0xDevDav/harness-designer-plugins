@@ -32,10 +32,13 @@ The vocabulary is the one used on German harness drawings rather than a literal 
 Plugins panel → **Add from URL**, and paste:
 
 ```
-https://raw.githubusercontent.com/0xDevDav/harness-designer-plugins/main/plugins/deutsch/deutsch.js
+https://cdn.jsdelivr.net/gh/0xDevDav/harness-designer-plugins@main/plugins/deutsch/deutsch.js
 ```
 
 Then pick **Deutsch** from the language menu.
+
+> Not the `raw.githubusercontent.com` link: GitHub serves it as plain text and the browser refuses to run
+> it as a module. jsDelivr serves the same file from this same repository with the right content type.
 
 ## What it does not change
 

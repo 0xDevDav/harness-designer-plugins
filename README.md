@@ -35,11 +35,31 @@ In the application, open the **Plugins** panel (the puzzle icon in the bar, or `
 
 | Way | When to use it |
 |-----|----------------|
-| **Add from URL** | The address of a `.js` file. Must be `https:`. This is how you install from this repository: use the **raw** link of the file. |
+| **Add from URL** | The address of a `.js` file. Must be `https:`, and must be served as JavaScript. See below: a GitHub raw link does **not** work. |
 | **Add from file** | A file on your computer. This is the one you want while writing your own. |
 
 > ⚠️ A plugin runs with the same permissions as the page: it can read and rewrite your drawing. Install
 > only what you trust, and read the source first. It is one file, so that is a realistic thing to ask.
+
+### The raw GitHub link does not work
+
+GitHub serves `raw.githubusercontent.com` as `text/plain` with `X-Content-Type-Options: nosniff`, and a
+browser refuses to run that as a module. The install fails with "Failed to fetch dynamically imported
+module", which says nothing about why.
+
+Use **jsDelivr**, which serves the same file from the same repository as `application/javascript`:
+
+```
+https://cdn.jsdelivr.net/gh/0xDevDav/harness-designer-plugins@main/plugins/deutsch/deutsch.js
+```
+
+The rule, for any repository:
+
+| Instead of | Use |
+|------------|-----|
+| `raw.githubusercontent.com/USER/REPO/refs/heads/BRANCH/PATH` | `cdn.jsdelivr.net/gh/USER/REPO@BRANCH/PATH` |
+
+Or download the file and use **Add from file**, which has no such problem.
 
 Installed plugins survive a reload and can be disabled or removed from the same panel, without restarting
 anything.
