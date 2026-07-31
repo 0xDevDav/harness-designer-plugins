@@ -24,7 +24,7 @@ export formats, connector symbols and colour names.
 
 | Plugin | What it does | Adds |
 |--------|--------------|------|
-| _(none yet)_ | | |
+| [**Deutsch**](plugins/deutsch) | German interface, all 401 keys, plus German colour names | a language, colour names |
 
 The two plugins that ship with the application itself, **branch lengths** and the **round DIN connector**,
 live in its own repository under `public/plugins/` and are a good starting point to read.
