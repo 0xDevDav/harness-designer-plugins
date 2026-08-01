@@ -26,6 +26,22 @@ Then add a row to the catalogue in the main [README](README.md), and open a pull
 
 Run it yourself before opening the pull request. It needs nothing but Node 20.
 
+## If your plugin adds a language
+
+`node scripts/check-locale.mjs` activates it and compares what it registers against the application's own
+dictionary: every key the application defines has to be answered, and no key may be left over from one it
+has dropped. A translation with holes in it shows the interface half in one language and half in another,
+which is worse than not translating it at all.
+
+It reads the reference over jsDelivr, so it needs nothing checked out. Give it a path to compare against a
+working copy instead:
+
+```bash
+node scripts/check-locale.mjs ../harness-designer/src/i18n/it.ts
+```
+
+It runs on every pull request, so a language plugin that has fallen behind a release is caught there.
+
 ## What the review looks at
 
 The check cannot see intent, so a human reads for:

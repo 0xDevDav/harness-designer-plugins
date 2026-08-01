@@ -6,8 +6,14 @@
  *
  * The vocabulary is the one used on German harness drawings rather than a
  * literal translation: a cavity is a Kammer, a section a Querschnitt, a title
- * block a Schriftfeld, a splice a Spleiß. Somebody reading a drawing in a
- * workshop should recognise the words from the paper in front of them.
+ * block a Schriftfeld, a splice a Spleiß, and the schematic view is the
+ * Schaltplan beside the Zeichnung. Somebody reading a drawing in a workshop
+ * should recognise the words from the paper in front of them.
+ *
+ * Every key the application defines is translated, so nothing falls back to
+ * Italian mid-sentence — the state a half-finished translation leaves an
+ * interface in, and the reason this one is checked against the application's
+ * own dictionary whenever it grows.
  *
  * Colour names are not translated here: those come from the wire palette, which
  * already carries IEC 60757 and DIN 47002 codes.
@@ -38,6 +44,9 @@ const MESSAGES = {
   "topbar.fit.tip": "Ansicht an die Zeichnung anpassen (F)",
   "topbar.snap": "Raster",
   "topbar.snap.tip": "Elemente am Raster ausrichten",
+  "topbar.square": "Rechtwinklig",
+  "topbar.square.tip":
+    "Abzweige nur waagerecht oder senkrecht: der Winkel bildet sich von selbst und folgt dem Knoten, den du verschiebst",
   "topbar.plugins": "Plugins",
   "topbar.plugins.tip": "Installierte Erweiterungen verwalten",
   "topbar.language.tip": "Sprache der Oberfläche",
@@ -51,6 +60,24 @@ const MESSAGES = {
   "topbar.section.check": "Prüfen",
   "topbar.section.view": "Ansicht",
   "topbar.section.tools": "Werkzeuge",
+
+  /* ---------------- schematic view ---------------- */
+  "view.mode": "Ansicht",
+  "view.mode.tip": "Wählen, was gezeigt wird: Zeichnung, Schaltplan oder beides (V)",
+  "view.mode.board": "Nur Zeichnung",
+  "view.mode.schematic": "Nur Schaltplan",
+  "view.mode.split": "Zeichnung und Schaltplan",
+  "board.title": "Zeichnung",
+  "schematic.title": "Schaltplan",
+  "schematic.empty": "Kein Steckverbinder vorhanden: Kammertabellen ausfüllen",
+  "cmd.viewBoard": "Nur die Zeichnung zeigen",
+  "cmd.viewSchematic": "Nur den Schaltplan zeigen",
+  "cmd.viewSplit": "Zeichnung und Schaltplan nebeneinander zeigen",
+  "cmd.viewCycle": "Ansicht wechseln",
+  "cmd.schematicReset": "Felder des Schaltplans zurücksetzen",
+  "toast.schematicReset": "Felder des Schaltplans wieder automatisch angeordnet",
+  "toast.schematicPlaced":
+    "Kein Feld wurde von Hand verschoben: die Anordnung ist bereits automatisch",
   "common.on": "EIN",
   "common.off": "AUS",
   "topbar.file": "Datei",
@@ -119,12 +146,21 @@ const MESSAGES = {
   "canvas.zoom": "{percent} %",
   "menu.aria": "Aktionsmenü",
   "hint.select":
-    "Rechtsklick für das Aktionsmenü — Elemente ziehen zum Verschieben, leere Fläche ziehen für die Ansicht, Mausrad zum Zoomen",
+    "Rechtsklick für das Aktionsmenü — Elemente ziehen zum Verschieben, Strg+Klick für mehrere, leere Fläche ziehen für die Ansicht, Mausrad zum Zoomen",
   "hint.branch":
     "Abzweig zeichnen — klicken, um Punkte zu setzen, auf einen Knoten klicken zum Verbinden; Esc, Doppelklick oder Rechtsklick beendet",
 
   /* ---------------- context menu ---------------- */
   "menu.branchFrom": "➤ Abzweig von hier",
+  "menu.mergeNodes": "⇥ {n} Knoten hier zusammenführen",
+  "menu.mateConnectors": "⟷ Die beiden Steckverbinder zusammenstecken",
+  "menu.unmateConnector": "⟷ Von {name} trennen",
+  "menu.copy": "Kopieren",
+  "menu.copyMany": "Die {n} gewählten Elemente kopieren",
+  "menu.pasteHere": "Hier einfügen",
+  "menu.addBend": "Hier einen Knick einfügen",
+  "menu.flipBend": "Den Winkel andersherum führen",
+  "menu.removeBend": "Diesen Knick entfernen",
   "menu.branchHere": "➤ Hier einen Abzweig beginnen",
   "menu.terminalHeader": "In einen Anschluss umwandeln",
   "menu.junction": "Einfacher Knoten",
@@ -170,6 +206,7 @@ const MESSAGES = {
   "color.picker.none": "Keine",
   "color.picker.empty": "Keine Farbe",
   "color.picker.free": "Freier Wert (Kürzel oder #hex)",
+  "menu.freeColor": "Andere Farbe…",
   "color.orange": "Orange",
   "color.green": "Grün",
   "color.beige": "Beige",
@@ -286,6 +323,7 @@ const MESSAGES = {
   "table.head.from": "Von",
   "table.head.to": "Nach",
   "table.head.column": "Sp.",
+  "table.head.length": "Länge",
   "table.title.notes": "Hinweise",
   "table.title.revisions": "Änderungen",
   "table.title.wirelist": "Leitungsliste",
@@ -319,6 +357,10 @@ const MESSAGES = {
   "validate.unnamedConnector":
     "Unbenannter Steckverbinder: er kann in der Leitungsliste nicht erscheinen",
   "validate.tableWithoutNode": "Tabelle „{title}“: kein passender Steckverbinder in der Zeichnung",
+  "validate.jointGap":
+    "Steckverbindung {from}–{to}: die Kammern {cavities} sind an {from} belegt, an {to} nicht",
+  "validate.wireUnreachable":
+    "Leitung {from} → {to}: beide Steckverbinder vorhanden, aber kein Abzweig verbindet sie — so ist die Leitung nicht baubar",
   "wirelist.empty": "Keine Kammertabelle mit den Spalten Kammer und Nach auf dem Blatt.",
 
   /* ---------------- dialogs ---------------- */
@@ -361,6 +403,10 @@ const MESSAGES = {
   "guide.drag": "Elemente ziehen zum Verschieben; leere Fläche ziehen für die Ansicht, Mausrad zum Zoomen.",
   "guide.keys":
     "<b>Entf</b> löscht die Auswahl, <b>Strg+Z</b> macht rückgängig, <b>Strg+K</b> sucht Befehle.",
+  "guide.copy":
+    "<b>Strg+C</b> kopiert die Auswahl, <b>Strg+V</b> setzt eine gleiche dort ein, wo der Zeiger steht.",
+  "guide.views":
+    "<b>V</b> wechselt zwischen Zeichnung, Schaltplan und beidem nebeneinander: was du in einer Ansicht wählst, leuchtet auch in der anderen auf, und eine im Schaltplan gewählte Leitung zeigt in der Zeichnung die Abzweige, durch die sie läuft.",
 
   /* ---------------- command palette ---------------- */
   "palette.placeholder": "Nach einem Befehl suchen…",
@@ -397,6 +443,8 @@ const MESSAGES = {
   "plugins.error.badUrl": "Ungültige Adresse: {url}",
   "plugins.error.insecureUrl":
     "Ein externes Plugin darf nur von einer https-Adresse kommen. Adresse „{protocol}“ wurde abgelehnt.",
+  "plugins.error.rawGithub":
+    "GitHub liefert Rohdateien als reinen Text aus, und der Browser führt sie deshalb nicht aus. Dieselbe Datei über jsDelivr laden: raw.githubusercontent.com/BENUTZER/REPO/refs/heads/BRANCH durch cdn.jsdelivr.net/gh/BENUTZER/REPO@BRANCH ersetzen.",
   "plugins.contrib.commands": "Befehle",
   "plugins.contrib.menu": "Menüeinträge",
   "plugins.contrib.rules": "Prüfregeln",
@@ -422,6 +470,19 @@ const MESSAGES = {
   "toast.offlineReady": "Anwendung auch offline verfügbar",
   "toast.wirelistUpdated": "Leitungsliste aktualisiert: {n} Leitungen",
   "toast.tableLinked": "Tabelle mit {name} verknüpft",
+  "toast.nodesMerged": "{n} Knoten zu einem zusammengeführt",
+  "toast.mated": "{a} und {b} zusammengesteckt: Kammern gleicher Nummer sind derselbe Punkt",
+  "toast.mateRefused":
+    "Nur zwei Steckverbinder am Ende eines Abzweigs lassen sich zusammenstecken: ein Knoten, durch den der Strang läuft, ist kein Ende",
+  "toast.copiedOne": "Kopiert: mit Strg+V dort einfügen, wo du sie brauchst",
+  "toast.copied": "{n} Elemente kopiert: mit Strg+V dort einfügen, wo du sie brauchst",
+  "toast.copyRefused": "Das Schriftfeld wird nicht kopiert: es gibt eines je Blatt",
+  "toast.pastedOne": "Hier eingefügt",
+  "toast.pasted": "{n} Elemente hier eingefügt",
+  "toast.pasteRefused": "Hier lässt sich nichts einfügen",
+  "toast.clipboardEmpty": "Es wurde noch nichts kopiert",
+  "toast.updateReady": "Eine neuere Version steht bereit",
+  "toast.updateReload": "Neu laden",
   "toast.autoLinked": "Automatisch verknüpft: {target}",
   "toast.autoLinkUpdated": "Auch das andere Ende {target} aktualisiert: {fields}",
   "toast.autoLinkConflict": "{target} ist bereits mit {other} verknüpft: unverändert gelassen",
@@ -446,6 +507,9 @@ const MESSAGES = {
   "cmd.zoomIn": "Vergrößern",
   "cmd.zoomOut": "Verkleinern",
   "cmd.snap": "Am Raster ausrichten",
+  "cmd.square": "Rechtwinklige Verläufe",
+  "cmd.copy": "Auswahl kopieren",
+  "cmd.paste": "Dort einfügen, wo der Zeiger steht",
   "cmd.check": "Konsistenz prüfen",
   "cmd.exportSvg": "SVG exportieren",
   "cmd.exportPng": "PNG exportieren",
@@ -461,38 +525,6 @@ const MESSAGES = {
   "cmd.language": "Sprache wechseln",
   "cmd.palette": "Nach einem Befehl suchen",
   "cmd.guide": "Kurzanleitung",
-
-  /* ---------------- sample drawing ---------------- */
-  "sample.title": "Elektrosatz Anhängerkupplung 13-polig",
-  "sample.description": "Anhängersteckdose ISO 11446 — Beleuchtung, +30/+15 von der Batterie, Massen",
-  "sample.company": "Harness Designer",
-  "sample.note1": "Universeller Elektrosatz — 13-polige Steckdose nach ISO 11446",
-  "sample.note2": "Zuleitungen +30/+15 aus dem Motorraum: Sicherungen höchstens 300 mm vom Batteriepol",
-  "sample.note3": "15-A-Sicherung an Kammer 9 (+30) — 20-A-Sicherung an Kammer 10 (+15)",
-  "sample.note4": "Massen am M6-Bolzen im Bodenblech — Anzugsmoment 8 Nm",
-  "sample.note5": "Signalabgriffe an den Leuchtensteckern — Funktionen mit dem Prüfgerät kontrollieren",
-  "sample.note6": "Massespleiß Kammer 11+13 ultraschallgeschweißt, mit Schrumpfschlauch abgedichtet",
-  "sample.note7": "Kontakte der Steckdose mit neutralem Fett einfetten",
-  "sample.table.socket": "C13 — Anhängersteckdose 13-polig (ISO 11446)",
-  "sample.table.left": "CL — Abgriff Leuchte links",
-  "sample.table.right": "CR — Abgriff Leuchte rechts",
-  "sample.fn.indicatorL": "Blinker links",
-  "sample.fn.fog": "Nebelschlussleuchte",
-  "sample.fn.ground": "Masse (Kammern 1–8)",
-  "sample.fn.indicatorR": "Blinker rechts",
-  "sample.fn.positionR": "Standlicht rechts",
-  "sample.fn.stop": "Bremslicht",
-  "sample.fn.positionL": "Standlicht links",
-  "sample.fn.reverse": "Rückfahrscheinwerfer",
-  "sample.fn.permanent": "+12 V Dauerplus",
-  "sample.fn.ignition": "+12 V geschaltet",
-  "sample.fn.ground10": "Masse für Kammer 10",
-  "sample.fn.spare": "Reserve",
-  "sample.fn.ground9": "Masse für Kammer 9",
-  "sample.rev.first": "Erstausgabe",
-  "sample.rev.second": "Sicherung Kammer 10 auf 20 A erhöht",
-  "sample.inline.sheath": "SCHLAUCH",
-  "sample.inline.tape": "WICKELBAND",
 };
 
 /**
@@ -529,7 +561,7 @@ const COLOURS = {
 export default {
   id: "harness.locale-de",
   name: "Deutsch",
-  version: "1.0.0",
+  version: "1.1.0",
   author: "0xDevDav",
   description: "Adds German to the interface / Fügt Deutsch zur Oberfläche hinzu",
 

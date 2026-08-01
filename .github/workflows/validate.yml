@@ -9,12 +9,17 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
 
-      # No dependencies to install: the checker is plain Node, like the plugins
-      # it checks.
+      # No dependencies to install: the checkers are plain Node, like the
+      # plugins they check.
       - run: node scripts/validate.mjs
+
+      # A language plugin is measured against the application's own dictionary,
+      # read over jsDelivr: a translation that has fallen behind shows half an
+      # interface in the wrong language, and nothing else would catch it.
+      - run: node scripts/check-locale.mjs
