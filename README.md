@@ -1,45 +1,39 @@
-<div align="center">
+# Harness Designer Plugins
 
-# 🧩 Harness Designer Plugins
+Plugins for [Harness Designer](https://github.com/0xDevDav/harness-designer): commands, validation rules,
+exporters, connector symbols, colour names and whole languages, installed without recompiling anything.
 
-**Plugins for [Harness Designer](https://github.com/0xDevDav/harness-designer)**
-
-Commands, validation rules, exporters, connector symbols and colour palettes, installable without recompiling anything
-
+[![Validate](https://github.com/0xDevDav/harness-designer-plugins/actions/workflows/validate.yml/badge.svg)](https://github.com/0xDevDav/harness-designer-plugins/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Plugin API](https://img.shields.io/badge/Plugin%20API-v1-6d5cff.svg)](https://github.com/0xDevDav/harness-designer/blob/main/docs/PLUGINS.md)
-[![Try the app](https://img.shields.io/badge/Try-the%20app-brightgreen.svg)](https://0xdevdav.github.io/harness-designer/)
 
-[Catalogue](#-catalogue) • [Install](#-install-a-plugin) • [Write one](#-write-a-plugin) • [Contribute](#-contribute)
+A plugin is **one JavaScript file**. No build step, no dependencies, nothing to compile: write it, install
+it, it runs. The application itself is at
+**[0xdevdav.github.io/harness-designer](https://0xdevdav.github.io/harness-designer/)**.
 
-</div>
+## The catalogue
 
----
+| Plugin                         | What it does                                                             | Adds                     |
+| ------------------------------ | ------------------------------------------------------------------------ | ------------------------ |
+| [**Deutsch**](plugins/deutsch) | German interface, every key of the application, plus German colour names | a language, colour names |
 
-A plugin is **one JavaScript file**. No build step, no dependencies, no compiling: write it, install it, it
-runs. It can add commands to the palette, entries to the right-click menu, rules to the consistency check,
-export formats, connector symbols and colour names.
+Two more ship with the application and are worth reading before writing your own: **branch lengths**, which
+adds a rule to the consistency check, and the **round DIN connector**, which draws a termination symbol.
+Both live in its repository under `public/plugins/`.
 
-## 📦 Catalogue
+## Installing one
 
-| Plugin | What it does | Adds |
-|--------|--------------|------|
-| [**Deutsch**](plugins/deutsch) | German interface, all 401 keys, plus German colour names | a language, colour names |
+In the application, open the **Plugins** panel — the puzzle piece in the bar, or `Ctrl+K` and search for it.
 
-The two plugins that ship with the application itself, **branch lengths** and the **round DIN connector**,
-live in its own repository under `public/plugins/` and are a good starting point to read.
+| Way               | When to use it                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| **Add from URL**  | The address of a `.js` file. It has to be `https:` and has to be served as JavaScript — see below. |
+| **Add from file** | A file on your computer. This is the one you want while writing your own.                          |
 
-## 🚀 Install a plugin
+Installed plugins survive a reload, and can be disabled or removed from the same panel without restarting
+anything.
 
-In the application, open the **Plugins** panel (the puzzle icon in the bar, or `Ctrl+K` → Plugins):
-
-| Way | When to use it |
-|-----|----------------|
-| **Add from URL** | The address of a `.js` file. Must be `https:`, and must be served as JavaScript. See below: a GitHub raw link does **not** work. |
-| **Add from file** | A file on your computer. This is the one you want while writing your own. |
-
-> ⚠️ A plugin runs with the same permissions as the page: it can read and rewrite your drawing. Install
-> only what you trust, and read the source first. It is one file, so that is a realistic thing to ask.
+> A plugin runs with the same permissions as the page: it can read and rewrite your drawing. Install only
+> what you trust, and read the source first. It is one file, so that is a realistic thing to ask.
 
 ### The raw GitHub link does not work
 
@@ -47,7 +41,7 @@ GitHub serves `raw.githubusercontent.com` as `text/plain` with `X-Content-Type-O
 browser refuses to run that as a module. The install fails with "Failed to fetch dynamically imported
 module", which says nothing about why.
 
-Use **jsDelivr**, which serves the same file from the same repository as `application/javascript`:
+Use **jsDelivr**, which serves the same file from the same repository with the right content type:
 
 ```
 https://cdn.jsdelivr.net/gh/0xDevDav/harness-designer-plugins@main/plugins/deutsch/deutsch.js
@@ -55,18 +49,15 @@ https://cdn.jsdelivr.net/gh/0xDevDav/harness-designer-plugins@main/plugins/deuts
 
 The rule, for any repository:
 
-| Instead of | Use |
-|------------|-----|
-| `raw.githubusercontent.com/USER/REPO/refs/heads/BRANCH/PATH` | `cdn.jsdelivr.net/gh/USER/REPO@BRANCH/PATH` |
+| Instead of                                                | Use                                      |
+| --------------------------------------------------------- | ---------------------------------------- |
+| `raw.githubusercontent.com/USER/REPO/refs/heads/BRANCH/…` | `cdn.jsdelivr.net/gh/USER/REPO@BRANCH/…` |
 
 Or download the file and use **Add from file**, which has no such problem.
 
-Installed plugins survive a reload and can be disabled or removed from the same panel, without restarting
-anything.
+## Writing one
 
-## ✍️ Write a plugin
-
-The smallest one that does something:
+The smallest plugin that does something:
 
 ```js
 export default {
@@ -89,35 +80,41 @@ export default {
 };
 ```
 
-Copy [`template/plugin.js`](template/plugin.js) to start from something fuller.
+[`template/plugin.js`](template/plugin.js) is a fuller one to start from.
 
 ### Three rules
 
-1. **Every change to the document goes through `api.edit`.** That is what makes it one undo step and gets
-   it saved. Never mutate the document any other way.
-2. **Everything you register must be removable.** The host revokes contributions when a plugin is
-   disabled, without reloading the page. Use `api.onDispose` for anything you create yourself.
-3. **No hardcoded user-facing text.** Register it with `api.i18n.add` and refer to it by key. By
-   convention keys start with `plugin.<id>.`.
+**Every change to the document goes through `api.edit`.** That is what makes it a single undo step and what
+gets it saved. A document changed any other way leaves the user with work they cannot get back.
+
+**Everything you register must be removable.** Disabling a plugin revokes its contributions without
+reloading the page. Registrations look after themselves; whatever you create yourself goes in
+`api.onDispose`.
+
+**No text written straight to the screen.** Register it with `api.i18n.add` and refer to it by key, so a
+plugin reads in the language the rest of the interface is in. By convention keys start with `plugin.<id>.`.
 
 ### What the API gives you
 
-| Area | Use it for |
-|------|------------|
-| `commands.register` | Commands with shortcuts, listed in the palette |
-| `menu.contribute` | Right-click entries, decided by what was clicked |
-| `validation.addRule` | Your own checks in the consistency report |
-| `exporters.register` | New formats in the File menu |
-| `symbols.registerConnector` | Termination symbols you draw yourself |
-| `colors.registerName` | Extra colour names or codes |
-| `i18n.add` | Your strings, in every language you support |
-| `ui.toast · confirm · prompt · sidebarSection` | Messages, questions, your own panel section |
-| `events.on` | React to document, selection and load |
-| `storage.get · set` | Your own settings, kept apart from other plugins |
+| Area                                           | Use it for                                       |
+| ---------------------------------------------- | ------------------------------------------------ |
+| `commands.register`                            | Commands with shortcuts, listed in the palette    |
+| `menu.contribute`                              | Right-click entries, decided by what was clicked  |
+| `validation.addRule`                           | Your own checks in the consistency report         |
+| `exporters.register`                           | New formats in the File menu                      |
+| `symbols.registerConnector`                    | Termination symbols you draw yourself             |
+| `colors.registerName`                          | Extra colour names or codes                       |
+| `i18n.add · registerLocale`                    | Your strings, or a language of its own            |
+| `ui.toast · confirm · prompt · sidebarSection` | Messages, questions, a section of your own        |
+| `events.on`                                    | React to the document, the selection and loading  |
+| `storage.get · set`                            | Your own settings, kept apart from other plugins  |
 
-Full reference: **[docs/PLUGINS.md](https://github.com/0xDevDav/harness-designer/blob/main/docs/PLUGINS.md)**
+The context a command receives carries both views: `app.renderer` is the sheet and `app.schematic` is the
+schematic, so a plugin can fit either of them or bring a connector into the middle of one.
 
-## 🤝 Contribute
+Full reference: **[docs/PLUGINS.md](https://github.com/0xDevDav/harness-designer/blob/main/docs/PLUGINS.md)**.
+
+## Contributing
 
 One folder per plugin under `plugins/`:
 
@@ -128,12 +125,18 @@ plugins/your-plugin/
 └── example.json      # optional: a drawing that shows it working
 ```
 
-Open a pull request adding your folder and a row in the catalogue above. The CI checks that the file
-parses, exports a `default` with `id`, `name` and `activate`, and imports nothing.
+Open a pull request adding your folder and a row in the catalogue above. The check refuses a file that does
+not parse, a default export that is not a plugin, an `id` already taken, an `import`, or a folder with no
+README. A plugin that adds a language is measured against the application's dictionary as well, so a
+translation cannot quietly fall a release behind. Run both yourself first — they need nothing but Node 20:
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+```bash
+node scripts/validate.mjs
+node scripts/check-locale.mjs
+```
 
-## 📄 Licence
+The rest is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-MIT: see [LICENSE](LICENSE). Each plugin keeps whatever licence its own folder declares, if it declares
-one.
+## Licence
+
+MIT: see [LICENSE](LICENSE). Each plugin keeps whatever licence its own folder declares, if it declares one.
